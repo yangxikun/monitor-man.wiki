@@ -11,6 +11,7 @@ handler is some js code that will be run by [safe-eval](https://www.npmjs.com/pa
 * [request](https://www.npmjs.com/package/postman-request)
 * [date](https://www.npmjs.com/package/date-and-time)
 * [sprintf/vsprintf](https://www.npmjs.com/package/sprintf-js)
+* handlerParams: see collection create
 
 For simple example:
 ```js
