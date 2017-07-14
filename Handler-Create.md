@@ -7,7 +7,8 @@ You can create handler to handle collection test failures.
 handler is some js code that will be run by [safe-eval](https://www.npmjs.com/package/safe-eval), and you can use some injected variable:
 * [summary](https://github.com/postmanlabs/newman#newmanruncallbackerror-object--summary-object)
 * [console](https://nodejs.org/api/console.html)
-* [redis](https://www.npmjs.com/package/redis)
+* [redis](https://www.npmjs.com/package/co-redis)
+* [co](https://www.npmjs.com/package/co)
 * [request](https://www.npmjs.com/package/postman-request)
 * [date](https://www.npmjs.com/package/date-and-time)
 * [sprintf/vsprintf](https://www.npmjs.com/package/sprintf-js)
