@@ -13,6 +13,7 @@ handler is some js code that will be run by [safe-eval](https://www.npmjs.com/pa
 * [date](https://www.npmjs.com/package/date-and-time)
 * [sprintf/vsprintf](https://www.npmjs.com/package/sprintf-js)
 * handlerParams: see collection create
+* distribute: the value of distribute name environment variable(distribute branch only)
 
 For simple example:
 ```js
