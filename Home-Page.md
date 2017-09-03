@@ -15,4 +15,7 @@ The other information below is the last monitor result:
 * success testScripts count
 * failure testScripts count (can click to see failure detail)
 
-And you can edit or delete a collection. filter collection by tag.
+And you can 
+1. edit or delete a collection
+1. filter collection by tag
+1. click on the collection name to see more info about it
