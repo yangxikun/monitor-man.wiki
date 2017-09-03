@@ -1,64 +1,63 @@
 Create handler:
 
-![handler](https://github.com/yangxikun/monitor-man/raw/master/public/images/handler.png)
+![handler](https://github.com/yangxikun/monitor-man/raw/master/static/images/handler.png)
 
-You can create handler to handle collection test failures.
+You can create/debug handler to handle collection test failures.
 
 handler is some js code that will be run by [safe-eval](https://www.npmjs.com/package/safe-eval), and you can use some injected variable:
-* [summary](https://github.com/postmanlabs/newman#newmanruncallbackerror-object--summary-object)
+* failures: failure assertion or testscript
 * [console](https://nodejs.org/api/console.html)
-* [redis](https://www.npmjs.com/package/co-redis)
-* [co](https://www.npmjs.com/package/co)
+* [redis](https://www.npmjs.com/package/redis)
 * [request](https://www.npmjs.com/package/postman-request)
 * [date](https://www.npmjs.com/package/date-and-time)
 * [sprintf/vsprintf](https://www.npmjs.com/package/sprintf-js)
-* handlerParams: see collection create
-* distribute: the value of distribute name environment variable(distribute branch only)
+* handlerParams: collection relate info passed to handler, see collection create
 
 For simple example:
 ```js
-function() {
-    console.log(handlerParams, summary)
-}()
+(async function() {
+    // send message to alarm system
+    return 'Hello monitor-man.';
+})()
 ```
 
 complicated example:
 ```js
-function() {
-  var alarm = function(groupName, subject, content) {
-      request.post({url: "http://alarm.com/alarm?", form: {group_name: groupName, subject: subject, content: content}},  function(error, response, body){
-	        console.log(sprintf("%s alram.result: error %s response %s body %s ", groupName, error, response, body))
-	    });
-  };
+(async function() {
+    // collect debug info
+    var debug = [];
+    //var handlerParams = JSON.parse('{"groupName": "alarm_group", "errExpire": 7200, "errThreshold": 16}')
+    debug.push(handlerParams)
+    
+    // send message to alarm system
+    var alarm = function(groupName, subject, content) {
+        debug.push('send alarm')
+        request.post({url: "http://alarm.corp.net", form: {group_name: groupName, subject: subject, content: content}},  function(error, response, body){
+            console.log(sprintf("%s alram.result: error %s response %s body %s ", groupName, error, JSON.stringify(response), body))
+        });
+    };
 
-  var failures = summary.run.failures;
-  var length = failures.length;
-  var _failures = {};
-  for (var i=0; i < length; i++) {
-    _failures[failures[i].cursor.ref] = failures[i];
-  }
-  length = summary.run.executions.length;
-  for (var i=0; i < length; i++) {
-    var failure = _failures[summary.run.executions[i].cursor.ref];
-    if (failure) {
-      failure['execution'] = JSON.stringify(summary.run.executions[i]);
+    // check error threshold
+    for (var id in failures) {
+        for (var index in failures[id].failures) {
+            var failure = failures[id].failures[index]
+            var execution = failures[id].execution
+            debug.push(failure.error.message);
+            var key = sprintf('%s-%s-%s', failure.parent.info.name, failure.source.name, failure.error.message);
+            debug.push(key);
+            var count = await redis.incrAsync(key);
+            if (count == 1) {
+                redis.expireAsync(key, handlerParams.errExpire);
+            }
+            debug.push(count)
+            if (count === handlerParams.errThreshold) {
+                debug.push("call alarm")
+                alarm(handlerParams.groupName, sprintf('%s %s message: %s', failure.parent.info.name, failure.source.name, failure.error.message), execution);        
+            }   
+        }
+        
     }
-  }
-
-  co(function* () {
-    for (var id in _failures) {
-      console.log(_failures[id].error.message);
-      var key = sprintf('%s-%s-%s', _failures[id].parent.name, _failures[id].source.name, _failures[id].error.message);
-      console.log(key)
-      var count = yield redis.incr(key);
-      redis.expire(key, handlerParams.errExpire);
-      if (count > handlerParams.errThreshold) {
-        yield redis.del(key);
-        alarm(handlerParams.groupName, sprintf('%s %s message: %s', _failures[id].parent.name, _failures[id].source.name, _failures[id].error.message), _failures[id].execution);        
-      }
-    }
-  }).catch(function (err) {
-    console.log(err);
-  });
-}()
+    
+    return debug
+})()
 ```
