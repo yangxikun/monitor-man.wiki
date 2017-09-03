@@ -1,6 +1,6 @@
 Create a collection:
 
-![collection](https://github.com/yangxikun/monitor-man/raw/master/public/images/collection.png)
+![collection](https://github.com/yangxikun/monitor-man/raw/master/static/images/collection.png)
 
 Click `Collection` on the navigate bar, will go to collection create page.
 
