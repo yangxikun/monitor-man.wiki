@@ -57,7 +57,7 @@ complicated example:
             debug.push(count)
             if (count === handlerParams.errThreshold) {
                 debug.push("call alarm")
-                alarm(handlerParams.groupName, sprintf('%s %s message: %s', failure.parent.info.name, failure.source.name, failure.error.message), execution);        
+                alarm(handlerParams.groupName, sprintf('%s %s message: %s', parentName, failure.source.name, failure.error.message), execution);        
             }   
         }
         
