@@ -44,10 +44,11 @@ complicated example:
             var execution = failures[id].execution
             debug.push(failure.error.message);
             if (failure.parent.info) {
-                var key = sprintf('%s-%s', failure.parent.info.name, failure.source.name);    
+                var parentName = failure.parent.info.name;
             } else { // postman folder
-                var key = sprintf('%s-%s', failure.parent.name, failure.source.name);   
+                var parentName = failure.parent.name;
             }
+            var key = sprintf('%s-%s', parentName, failure.source.name);
             debug.push(key);
             var count = await redis.incrAsync(key);
             if (count == 1) {
